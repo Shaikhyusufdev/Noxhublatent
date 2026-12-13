@@ -154,8 +154,8 @@ button{user-select:none}
 </div></dialog>
 <dialog id="offline"><div class="stack" style="text-align:center">
   <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin:auto"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
-  <h2>Internet band hai</h2><p id="offtext"></p>
-  <button class="main" data-close>Theek hai</button>
+  <h2>You are offline</h2><p id="offtext"></p>
+  <button class="main" data-close>OK</button>
 </div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
@@ -169,23 +169,23 @@ const b64=u=>btoa(String.fromCharCode(...u)), un=s=>Uint8Array.from(atob(s),c=>c
 let sb, me, key, uid, items=[], channel, signup=false, stream, open_, busy=false;
 const say=m=>{const t=$('toast');t.textContent=m;try{t.hidePopover();t.showPopover()}catch{}clearTimeout(say.t);say.t=setTimeout(()=>{try{t.hidePopover()}catch{}},3200)};
 
-// Login rehne ke liye key IndexedDB me (non-extractable)
+// Non-extractable key stored in IndexedDB to keep the user signed in
 const db=new Promise((ok,no)=>{const r=indexedDB.open('noxauth',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function idb(op,...a){const s=(await db).transaction('k','readwrite').objectStore('k');return new Promise((ok,no)=>{const r=s[op](...a);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 
-// Ek password se do alag keys: login ke liye aur encryption ke liye
+// One password, two separate keys: one for sign-in, one for encryption
 async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:310000,hash:'SHA-256'},base,256))}
 async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))))}
 async function unseal(s){const [iv,c]=s.split('.').map(un);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,c)))}
 
-function base32(s){let bits='';for(const c of s.toUpperCase().replace(/[\s=-]/g,'')){const v='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c);if(v<0)throw Error('Secret key galat hai');bits+=v.toString(2).padStart(5,'0')}
-  const o=new Uint8Array((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));if(!o.length)throw Error('Secret key chahiye');return o}
+function base32(s){let bits='';for(const c of s.toUpperCase().replace(/[\s=-]/g,'')){const v='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c);if(v<0)throw Error('Invalid secret key');bits+=v.toString(2).padStart(5,'0')}
+  const o=new Uint8Array((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));if(!o.length)throw Error('Enter the secret key');return o}
 async function totp(i){const msg=new DataView(new ArrayBuffer(8));msg.setUint32(4,Math.floor(Date.now()/1000/i.period));
   const k=await crypto.subtle.importKey('raw',base32(i.secret),{name:'HMAC',hash:i.algo},false,['sign']);
   const h=new DataView(await crypto.subtle.sign('HMAC',k,msg.buffer)),o=h.getUint8(h.byteLength-1)&15;
   return String((h.getUint32(o)&0x7fffffff)%10**i.digits).padStart(i.digits,'0')}
-function parse(s){let u;try{u=new URL(s)}catch{}if(!u||!s.startsWith('otpauth://totp/'))throw Error('Ye TOTP QR/link nahi hai');
+function parse(s){let u;try{u=new URL(s)}catch{}if(!u||!s.startsWith('otpauth://totp/'))throw Error('This is not a valid authenticator QR code or link');
   const [a,...b]=decodeURIComponent(u.pathname.slice(1)).split(':'),p=u.searchParams,who=b.length?b.join(':').trim():a;
   return {name:p.get('issuer')||a,mail:b.length||p.get('issuer')?who:'',secret:p.get('secret')||'',digits:+p.get('digits')||6,period:+p.get('period')||30,algo:(p.get('algorithm')||'SHA1').toUpperCase().replace('SHA','SHA-')}}
 
@@ -194,7 +194,7 @@ async function load(){const u=me,k=key;if(!k)return;const cache='nox-rows-'+uid;
     if(u!==me||k!==key)return;items=res.filter(r=>r.status==='fulfilled').map(r=>r.value);render()};
   await show(get(cache)||[]);if(!navigator.onLine||u!==me)return;
   const {data,error}=await sb.from('vault').select('id,data').order('created_at');
-  if(u!==me)return;if(error)return say('Sync nahi hua, saved codes dikh rahe hain');put(cache,data);await show(data)}
+  if(u!==me)return;if(error)return say('Sync failed. Showing saved codes');put(cache,data);await show(data)}
 function render(){const q=$('search').value.toLowerCase();
   $('list').replaceChildren(...items.filter(i=>(i.name+i.mail).toLowerCase().includes(q)).map(i=>{const el=document.createElement('div');el.className='code';el.tabIndex=0;el.setAttribute('role','button');
     el.innerHTML='<span class="av"></span><div class="top"><strong></strong><small></small></div><b></b><span class="sec"></span><button class="cp" aria-label="Copy code"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>';
@@ -203,7 +203,7 @@ function render(){const q=$('search').value.toLowerCase();
     el.onclick=()=>{open_=i;$('pname').textContent=i.name;$('pmail').textContent=i.mail;$('del').textContent='Delete';$('bigcode').textContent='';$('pop').showModal();tick()};
     el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)el.click()};
     el.querySelector('.cp').onclick=e=>{e.stopPropagation();copy(el.querySelector('b').textContent)};return el}));
-  if(!items.length)$('list').innerHTML='<p style="text-align:center;margin-top:30px">Abhi koi account nahi hai. "+ Add" dabayein.</p>';tick()}
+  if(!items.length)$('list').innerHTML='<p style="text-align:center;margin-top:30px">No accounts yet. Select "+ Add account" to get started.</p>';tick()}
 async function tick(){const now=Date.now()/1000;for(const i of items){if(!i.el)continue;const c=await totp(i),code=c.slice(0,c.length/2)+' '+c.slice(c.length/2),left=i.period-now%i.period;
   i.el.querySelector('b').textContent=code;const sec=i.el.querySelector('.sec');sec.textContent=Math.ceil(left)+'s';sec.classList.toggle('low',left<=5);
   if(open_===i){$('bigcode').textContent=code;$('pbar').style.width=left/i.period*100+'%';$('psec').textContent=Math.ceil(left)+' seconds left'}}}
@@ -218,14 +218,14 @@ async function start(email){leave();const saved=await idb('get',email);if(!saved
   me=email;key=saved.key;uid=saved.uid;put('nox-current',email);
   $('auth').hidden=true;$('app').hidden=false;$('me').querySelector('.ini').textContent=email[0].toUpperCase();$('me').querySelector('.full').textContent=email;
   channel=sb.channel('v-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'vault'},load).subscribe();load();
-  if(navigator.onLine)sb.auth.getSession().then(({data,error})=>{if(me===email&&!data.session&&!error){showAuth();$('email').value=email;say('Dobara login karein')}})}
+  if(navigator.onLine)sb.auth.getSession().then(({data,error})=>{if(me===email&&!data.session&&!error){showAuth();$('email').value=email;say('Please log in again')}})}
 
 $('auth').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),pw=$('pass').value;
-  if(signup&&pw!==$('pass2').value)return say('Dono password same nahi hain');
+  if(signup&&pw!==$('pass2').value)return say('Passwords do not match');
   $('go').disabled=true;try{
     const c=client(email),password=b64(await derive(pw,'nox-auth:'+email));
     const {data,error}=await c.auth[signup?'signUp':'signInWithPassword']({email,password});
-    if(error)throw error;if(!data.session){mode(false);return say('Email confirm karke login karein')}
+    if(error)throw error;if(!data.session){mode(false);return say('Confirm your email, then log in')}
     const k=await crypto.subtle.importKey('raw',await derive(pw,'nox-vault:'+email),'AES-GCM',false,['encrypt','decrypt']);
     await idb('put',{key:k,uid:data.user.id},email);
     put('nox-accounts',[...new Set([...(get('nox-accounts')||[]),email])]);await start(email);
@@ -234,9 +234,9 @@ $('swap').onclick=()=>mode(!signup);
 $('back').onclick=()=>start(get('nox-current')||get('nox-accounts')[0]);
 
 async function save(i){if(busy)return;busy=true;try{
-  if(!navigator.onLine)throw Error('Account add karne ke liye internet chahiye');
-  if(!i.name)throw Error('Account name daalein');await totp(i);
-  if(items.some(x=>x.secret===i.secret))throw Error('Ye account pehle se added hai');
+  if(!navigator.onLine)throw Error('Connect to the internet to add an account');
+  if(!i.name)throw Error('Enter an account name');await totp(i);
+  if(items.some(x=>x.secret===i.secret))throw Error('This account is already added');
   const {el,...o}=i,{error}=await sb.from('vault').insert({data:await seal(o)});if(error)throw error;
   $('scan').close();$('form').close();say('Account added');await load();return true}catch(x){say(x.message)}finally{busy=false}}
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null}
@@ -244,17 +244,17 @@ function read(src,w,h){const k=Math.min(1,1000/Math.max(w,h)),c=read.c||=documen
 async function found(text){try{return await save(parse(text))}catch(x){say(x.message)}}
 async function camLoop(s){if(stream!==s)return;const v=$('video');const t=v.videoWidth&&read(v,v.videoWidth,v.videoHeight);if(t)await found(t);setTimeout(()=>camLoop(s),t?3000:200)}
 $('add').onclick=async()=>{$('scan').showModal();try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  if(!$('scan').open){s.getTracks().forEach(t=>t.stop());return}stopCam();stream=s;$('video').srcObject=s;await $('video').play();camLoop(s)}catch{say('Camera nahi khula. Permission dein ya image chunein')}};
+  if(!$('scan').open){s.getTracks().forEach(t=>t.stop());return}stopCam();stream=s;$('video').srcObject=s;await $('video').play();camLoop(s)}catch{say('Camera unavailable. Allow access or choose an image')}};
 $('scan').onclose=stopCam;
-$('qr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f),t=read(im,im.width,im.height);t?found(t):say('Image me QR nahi mila')}catch{say('Image read nahi hui')}};
+$('qr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f),t=read(im,im.width,im.height);t?found(t):say('No QR code found in this image')}catch{say('Could not read the image')}};
 $('manual').onclick=()=>{$('scan').close();$('mform').reset();$('form').showModal()};
 $('mform').onsubmit=e=>{e.preventDefault();try{const link=$('uri').value.trim(),p=link?parse(link):{secret:$('secret').value.trim(),digits:6,period:30,algo:'SHA-1'};
   save({...p,name:$('name').value.trim()||p.name,mail:$('mail').value.trim()||p.mail||''})}catch(x){say(x.message)}};
 
-const copy=t=>navigator.clipboard.writeText(t.replace(' ','')).then(()=>say('Code copied'),()=>say('Copy nahi hua'));
+const copy=t=>navigator.clipboard.writeText(t.replace(' ','')).then(()=>say('Code copied'),()=>say('Could not copy the code'));
 $('copy').onclick=$('bigcode').onclick=()=>copy($('bigcode').textContent);
 $('del').onclick=async()=>{if($('del').textContent==='Delete')return $('del').textContent='Tap again to delete';
-  if(!navigator.onLine)return say('Delete karne ke liye internet chahiye');
+  if(!navigator.onLine)return say('Connect to the internet to delete an account');
   const {error}=await sb.from('vault').delete().eq('id',open_.id);if(error)return say(error.message);$('pop').close();load()};
 $('me').onclick=()=>{$('users').replaceChildren(...(get('nox-accounts')||[]).map(a=>{const b=document.createElement('button');b.textContent=(a===me?'✓ ':'')+a;b.onclick=()=>start(a);return b}));$('menu').showModal()};
 $('other').onclick=showAuth;
@@ -265,7 +265,7 @@ document.querySelectorAll('[data-close]').forEach(b=>{b.type='button';b.onclick=
 $('pop').onclose=()=>open_=null;
 addEventListener('focus',()=>load());
 
-// Theme aur layout
+// Theme and layout
 const wide=matchMedia('(min-width:900px)');
 function look(){const th=get('nox-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'),l=get('nox-layout')||'auto';
   document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=th==='light'?'#eceef2':'#0f1115';
@@ -276,12 +276,12 @@ $('layout').onclick=()=>{const a=['auto','mobile','desktop'];put('nox-layout',a[
 addEventListener('resize',look);look();
 
 function net(){if(navigator.onLine){$('offline').close();return load()}
-  $('offtext').textContent=me?'Aapke saved codes bina internet ke chalte rahenge. Add, delete aur sync internet aane par hoga.':'Pehli baar login karne ke liye internet chahiye.';
+  $('offtext').textContent=me?'Your saved codes still work. Adding, deleting and syncing will be available when you are back online.':'Connect to the internet to log in for the first time.';
   if(!$('offline').open)$('offline').showModal()}
 addEventListener('online',net);addEventListener('offline',net);
 
 const last=get('nox-current'), known=get('nox-accounts')||[];
-if(!C.url||!C.key||!window.supabase){showAuth();say('config.js ya internet check karein')}
+if(!C.url||!C.key||!window.supabase){showAuth();say('Check config.js and your internet connection')}
 else known.length?start(known.includes(last)?last:known[0]):showAuth();
 if(!navigator.onLine)setTimeout(net,300);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
