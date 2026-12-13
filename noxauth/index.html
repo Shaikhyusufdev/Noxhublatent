@@ -10,215 +10,199 @@
 <link rel="icon" href="assets/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--t:#eef0ff;--m:#a4a9cf;--g:rgba(255,255,255,.08);--l:rgba(255,255,255,.18);--a:#8ef0dc}
+:root{color-scheme:dark;--t:#f4f9ff;--m:#b3c3d9}
 *{box-sizing:border-box;margin:0;font-family:Sora,system-ui,sans-serif}
-body{min-height:100vh;color:var(--t);background:#0d1030;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
-body:before,body:after{content:"";position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.5;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
-body:before{background:#5b3fd9;top:-25vmax;left:-20vmax}
-body:after{background:#0f8f9c;bottom:-30vmax;right:-20vmax;animation-delay:-9s}
-@keyframes drift{to{transform:translate(12vmax,8vmax)}}
-@keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}}
-main{max-width:460px;margin:auto}
-h1{font-size:22px;letter-spacing:.04em}
-.glass{background:var(--g);border:1px solid var(--l);border-radius:22px;backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 var(--l),0 12px 30px #0004}
-.panel{padding:20px;display:grid;gap:12px;animation:in .35s}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px}
-input,select,button{font-size:15px;color:var(--t);border:1px solid var(--l);border-radius:14px;background:var(--g);padding:12px 14px;min-width:0}
-option{background:#1b1f45}
-button{cursor:pointer;transition:transform .15s,background .2s}
-button:hover{background:#ffffff22}button:active{transform:scale(.96)}
-:focus-visible{outline:2px solid var(--a)}
-.main{background:var(--a);color:#08231f;font-weight:600}.main:hover{background:#b0fff0}
+body{min-height:100vh;color:var(--t);background:radial-gradient(120% 80% at 50% 0,#17304f,#070d18 65%) fixed #070d18;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+body:before,body:after{content:"";position:fixed;width:60vmax;height:60vmax;filter:blur(6px);opacity:.5;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+body:before{top:-25vmax;left:-20vmax;background:linear-gradient(135deg,#e8f6ff,#4f9dff 45%,#12305c);clip-path:polygon(50% 0,82% 34%,62% 100%,22% 66%)}
+body:after{bottom:-30vmax;right:-20vmax;background:linear-gradient(315deg,#fff,#8fd4ff 35%,#0b1a33);clip-path:polygon(40% 8%,88% 30%,70% 82%,14% 58%)}
+@keyframes drift{to{transform:translate(8vmax,6vmax)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+main{max-width:440px;margin:auto}
+.glass,dialog{background:linear-gradient(145deg,#ffffff1c,#ffffff05 45%,#bfe2ff14);border:1px solid #e1f2ff3d;border-radius:24px;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff66,0 20px 45px #0007;animation:pop .3s}
+.stack{display:grid;gap:12px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header h1{flex:1;font-size:20px}
+input,button,.file{font-size:15px;color:var(--t);border:1px solid #ffffff30;border-radius:14px;background:#ffffff10;padding:13px 14px;min-width:0;text-align:center}
+input{text-align:left}button,.file{cursor:pointer}button:active{transform:scale(.97)}button:disabled{opacity:.5}
+.main{background:linear-gradient(180deg,#fff,#b9deff);color:#0a1c33;font-weight:600}
+.link{background:none;border:0;color:#9fd0ff}
 p,small{color:var(--m);line-height:1.5}
-.code{padding:14px 18px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;cursor:pointer;animation:in .3s}
-.num{font-size:32px;font-weight:600;letter-spacing:.08em;font-variant-numeric:tabular-nums}
-.ring{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:conic-gradient(var(--c) var(--p),#ffffff1a 0);grid-row:span 2}
-.ring span{width:30px;height:30px;border-radius:50%;background:#20234a;display:grid;place-items:center}
-.del{grid-column:2;border:0;background:none;color:var(--m);padding:4px;font-size:12px}
-.row{display:flex;justify-content:space-between;align-items:center}
-.sw{appearance:none;width:52px;height:30px;padding:0;border-radius:30px;position:relative;cursor:pointer}
-.sw:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.3s cubic-bezier(.3,1.5,.5,1)}
-.sw:checked{background:#2ab39b}.sw:checked:after{left:25px}
-.blur .num{filter:blur(8px)}.blur .code:hover .num,.blur .code:focus .num{filter:none}
-#fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50%;padding:15px 28px;border-radius:30px}
-#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;translate:-50%;background:#fff;color:#111433;padding:10px 18px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;max-width:90vw}
-#toast.on{opacity:1}
+#auth{padding:30px 24px;margin-top:6vh;text-align:center}
+#auth input{width:100%}
+#me{width:44px;height:44px;border-radius:50%;padding:0;font-weight:600}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;margin:12px 0;width:100%;text-align:left}
+.code b{font-size:28px;letter-spacing:.06em;display:block;font-variant-numeric:tabular-nums}
+.ring{flex:none;width:34px;height:34px;border-radius:50%;background:conic-gradient(#9fd8ff var(--p),#ffffff1a 0)}
+dialog{margin:auto;width:min(400px,92vw);max-height:92vh;color:var(--t);padding:22px;background-color:#0c1a30d9}
+dialog::backdrop{background:#030812b0;backdrop-filter:blur(8px)}
+.cam{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#000}
+video{width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;inset:15%;border-radius:18px;box-shadow:0 0 0 999px #0007;border:2px solid #cfeaff}
+.frame:after{content:"";position:absolute;left:8%;right:8%;height:2px;background:#8fd4ff;box-shadow:0 0 14px 3px #8fd4ff;animation:scan 2s ease-in-out infinite alternate}
+@keyframes scan{from{top:6%}to{top:94%}}
+#pop{text-align:center}
+#bigcode{font-size:46px;letter-spacing:.08em;background:none;border:0}
+.bar{height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;background:#9fd8ff;transition:width .5s linear}
+#toast{position:fixed;inset:auto;top:16px;left:50%;translate:-50%;background:#fff;color:#111433;border:0;padding:10px 18px;border-radius:30px;font-size:13px;max-width:90vw}
 [hidden]{display:none!important}
-/* Crystal glass theme */
-:root{--t:#f4f9ff;--m:#b3c3d9;--g:rgba(220,238,255,.055);--l:rgba(225,242,255,.22);--a:#cfeaff}
-body{background:radial-gradient(120% 80% at 50% 0,#17304f,#070d18 65%) fixed #070d18}
-body:before,body:after{border-radius:0;filter:blur(6px);opacity:.55}
-body:before{background:linear-gradient(135deg,#e8f6ff,#4f9dff 45%,#12305c);clip-path:polygon(50% 0,82% 34%,62% 100%,22% 66%)}
-body:after{background:linear-gradient(315deg,#fff,#8fd4ff 35%,#2b4a80 75%,#0b1a33);clip-path:polygon(40% 8%,88% 30%,70% 82%,14% 58%)}
-.glass{position:relative;background:linear-gradient(145deg,#ffffff1c,#ffffff05 40%,#ffffff03 65%,#bfe2ff14);border:0;backdrop-filter:blur(16px) saturate(180%) brightness(1.08);-webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.08);box-shadow:inset 0 1px 1px #ffffff55,inset 0 -12px 24px #9fd0ff0d,0 20px 45px #0007}
-.glass:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,#fffd,#fff1 30%,#fff0 60%,#a8dcffaa);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.code{overflow:hidden;transition:transform .2s}.code:hover{transform:translateY(-2px)}
-.code:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffff26,transparent);pointer-events:none;transition:left .7s}
-.code:hover:after{left:130%}
-input,select,button{background:linear-gradient(180deg,#ffffff17,#ffffff08);box-shadow:inset 0 1px 0 #ffffff33}
-.main,.main:hover{background:linear-gradient(180deg,#fff,#b9deff);color:#0a1c33;box-shadow:inset 0 1px 0 #fff,0 8px 24px #6db8ff55}
-.sw:checked{background:#4f9dff}
-.ring span{background:#10213a}
-option{background:#10213a}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1><img src="assets/logo.png" width="32" height="32" alt="" style="vertical-align:middle"> NOX AUTH</h1><select id="accounts" aria-label="Switch account" hidden></select></header>
-
-<section id="login" class="glass panel">
-  <p id="mode"></p>
-  <input id="email" type="email" placeholder="Email" autocomplete="username">
-  <input id="pass" type="password" placeholder="Login password (6+ characters)">
-  <input id="vpass" type="password" placeholder="Vault password (8+ characters)">
-  <button id="signin" class="main">Unlock</button>
-  <button id="signup">Create account</button>
-  <small>Vault password aapke codes encrypt karta hai. Ye bhool gaye to codes wapas nahi aayenge.</small>
-</section>
-
-<section id="vault" hidden>
-  <div class="glass panel" style="margin-bottom:12px">
-    <input id="search" placeholder="Search accounts">
-    <label class="row">Hide codes <input id="hide" type="checkbox" class="sw"></label>
-    <div class="row"><button id="add-acc">Add login</button><button id="lock">Lock</button><button id="out">Sign out</button></div>
-  </div>
-  <form id="add" class="glass panel" style="margin-bottom:12px" hidden>
-    <label><small>QR image ya camera se scan karein</small><br><input id="qr" type="file" accept="image/*" style="width:100%"></label>
-    <input id="uri" placeholder="ya otpauth:// link paste karein">
-    <input id="issuer" placeholder="Service name, jaise GitHub">
-    <input id="label" placeholder="Username ya email">
-    <input id="secret" placeholder="Secret key" autocomplete="off">
-    <button class="main">Save code</button>
-  </form>
+<form id="auth" class="glass stack" hidden>
+  <img src="assets/logo.png" width="72" height="72" alt="" style="margin:auto;border-radius:18px">
+  <h2 id="title">Sign in to NOX AUTH</h2>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password" minlength="8" autocomplete="current-password" required>
+  <input id="pass2" type="password" placeholder="Confirm password" autocomplete="new-password" hidden>
+  <button id="go" class="main">Log in</button>
+  <button type="button" id="swap" class="link">New here? Sign up</button>
+  <button type="button" id="back" class="link" hidden>Back to my account</button>
+</form>
+<section id="app" hidden>
+  <header><img src="assets/logo.png" width="36" height="36" alt=""><h1>NOX AUTH</h1><button id="add" class="main">+ Add</button><button id="me" aria-label="Account"></button></header>
+  <input id="search" placeholder="Search" style="width:100%">
   <div id="list"></div>
-  <button id="fab" class="main">Add code</button>
 </section>
 </main>
-<div id="toast" role="status"></div>
+
+<dialog id="scan" class="stack-d"><div class="stack">
+  <h3>Scan QR code</h3>
+  <div class="cam"><video id="video" playsinline muted></video><div class="frame"></div></div>
+  <label class="file">Choose QR image<input id="qr" type="file" accept="image/*" hidden></label>
+  <button id="manual">Enter code manually</button>
+  <button class="link" data-close>Cancel</button>
+</div></dialog>
+<dialog id="form"><form id="mform" class="stack">
+  <h3>Add account manually</h3>
+  <input id="name" placeholder="Account name, e.g. Rockstar">
+  <input id="mail" type="email" placeholder="Email (optional)">
+  <input id="secret" placeholder="Secret key" autocomplete="off">
+  <input id="uri" placeholder="otpauth:// link (optional)" autocomplete="off">
+  <button class="main">Save</button>
+  <button type="button" class="link" data-close>Cancel</button>
+</form></dialog>
+<dialog id="pop"><div class="stack">
+  <small id="pmail"></small><h2 id="pname"></h2>
+  <button id="bigcode"></button>
+  <div class="bar"><i id="pbar"></i></div><small id="psec"></small>
+  <button id="copy" class="main">Copy code</button>
+  <button id="del" class="link">Delete</button>
+  <button class="link" data-close>Close</button>
+</div></dialog>
+<dialog id="menu"><div class="stack">
+  <h3>Accounts</h3><div id="users" class="stack"></div>
+  <button id="other">Add another account</button>
+  <button id="out">Log out</button>
+  <button class="link" data-close>Close</button>
+</div></dialog>
+<div id="toast" popover="manual" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="config.js"></script>
 <script>
-const $=id=>document.getElementById(id), C=window.NOX||{}, cloud=!!(C.url&&C.key&&window.supabase);
-const mem={}, store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return mem[k]}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const enc=new TextEncoder(), b64=u=>btoa(String.fromCharCode(...u)), un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let sb, user, key, items=[], channel;
-const say=m=>{const t=$('toast');t.textContent=m;t.className='on';clearTimeout(say.t);say.t=setTimeout(()=>t.className='',2600)};
-const client=email=>supabase.createClient(C.url,C.key,{auth:{storageKey:'nox-'+email}});
+const $=id=>document.getElementById(id), C=window.NOX||{}, enc=new TextEncoder();
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const b64=u=>btoa(String.fromCharCode(...u)), un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let sb, me, key, uid, items=[], channel, signup=false, stream, open_, busy=false;
+const say=m=>{const t=$('toast');t.textContent=m;try{t.hidePopover();t.showPopover()}catch{}clearTimeout(say.t);say.t=setTimeout(()=>{try{t.hidePopover()}catch{}},3200)};
 
-// Encryption: key sirf memory me rehti hai
-async function makeKey(pw,salt){
-  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('nox:'+salt),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-}
-async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o))));return b64(iv)+'.'+b64(c)}
-async function open_(s){const [iv,c]=s.split('.').map(un);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,c)))}
+// Login rehne ke liye key IndexedDB me (non-extractable)
+const db=new Promise((ok,no)=>{const r=indexedDB.open('noxauth',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idb(op,...a){const s=(await db).transaction('k','readwrite').objectStore('k');return new Promise((ok,no)=>{const r=s[op](...a);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 
-// TOTP (RFC 6238)
+// Ek password se do alag keys: login ke liye aur encryption ke liye
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:310000,hash:'SHA-256'},base,256))}
+async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))))}
+async function unseal(s){const [iv,c]=s.split('.').map(un);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,c)))}
+
 function base32(s){let bits='';for(const c of s.toUpperCase().replace(/[\s=-]/g,'')){const v='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c);if(v<0)throw Error('Secret key galat hai');bits+=v.toString(2).padStart(5,'0')}
-  const out=new Uint8Array((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));if(!out.length)throw Error('Secret key bahut chhoti hai');return out}
+  const o=new Uint8Array((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));if(!o.length)throw Error('Secret key chahiye');return o}
 async function totp(i){const msg=new DataView(new ArrayBuffer(8));msg.setUint32(4,Math.floor(Date.now()/1000/i.period));
   const k=await crypto.subtle.importKey('raw',base32(i.secret),{name:'HMAC',hash:i.algo},false,['sign']);
   const h=new DataView(await crypto.subtle.sign('HMAC',k,msg.buffer)),o=h.getUint8(h.byteLength-1)&15;
   return String((h.getUint32(o)&0x7fffffff)%10**i.digits).padStart(i.digits,'0')}
+function parse(s){let u;try{u=new URL(s)}catch{}if(!u||!s.startsWith('otpauth://totp/'))throw Error('Ye TOTP QR/link nahi hai');
+  const [a,...b]=decodeURIComponent(u.pathname.slice(1)).split(':'),p=u.searchParams,who=b.length?b.join(':').trim():a;
+  return {name:p.get('issuer')||a,mail:b.length||p.get('issuer')?who:'',secret:p.get('secret')||'',digits:+p.get('digits')||6,period:+p.get('period')||30,algo:(p.get('algorithm')||'SHA1').toUpperCase().replace('SHA','SHA-')}}
 
-// Storage: Supabase (sync) ya is device par
-async function rows(){
-  const cache='nox-rows-'+user.id;
-  if(!cloud)return store.get(cache)||[];
+async function load(){const u=me,k=key;if(!k)return;const cache='nox-rows-'+uid;
   const {data,error}=await sb.from('vault').select('id,data').order('created_at');
-  if(error){say('Sync nahi hua, saved copy dikha rahe hain');return store.get(cache)||[]}
-  store.set(cache,data);return data;
-}
-async function load(){const k=key;if(!k)return;const r=await rows();const list=await Promise.all(r.map(async x=>({...await open_(x.data),id:x.id})));if(key===k){items=list;draw()}}
+  if(error)say('Sync error: '+error.message);else put(cache,data);
+  const res=await Promise.allSettled((data||get(cache)||[]).map(async r=>({...await unseal(r.data),id:r.id})));
+  if(u!==me||k!==key)return;items=res.filter(r=>r.status==='fulfilled').map(r=>r.value);render()}
+function render(){const q=$('search').value.toLowerCase();
+  $('list').replaceChildren(...items.filter(i=>(i.name+i.mail).toLowerCase().includes(q)).map(i=>{const el=document.createElement('button');el.className='glass code';
+    el.innerHTML='<span><span></span><b></b><small></small></span><span class="ring"></span>';
+    el.querySelector('span span').textContent=i.name;el.querySelector('small').textContent=i.mail;i.el=el;
+    el.onclick=()=>{open_=i;$('pname').textContent=i.name;$('pmail').textContent=i.mail;$('del').textContent='Delete';$('bigcode').textContent='';$('pop').showModal();tick()};return el}));
+  if(!items.length)$('list').innerHTML='<p style="text-align:center;margin-top:30px">Abhi koi account nahi hai. "+ Add" dabayein.</p>';tick()}
+async function tick(){const now=Date.now()/1000;for(const i of items){if(!i.el)continue;const c=await totp(i),code=c.slice(0,c.length/2)+' '+c.slice(c.length/2),left=i.period-now%i.period;
+  i.el.querySelector('b').textContent=code;i.el.querySelector('.ring').style.setProperty('--p',left/i.period*100+'%');
+  if(open_===i){$('bigcode').textContent=code;$('pbar').style.width=left/i.period*100+'%';$('psec').textContent=Math.ceil(left)+' seconds left'}}}
+setInterval(tick,500);
 
-async function draw(){
-  const q=$('search').value.toLowerCase(), now=Date.now()/1000;
-  const cards=await Promise.all(items.filter(i=>(i.issuer+i.label).toLowerCase().includes(q)).map(async i=>{
-    const code=await totp(i), left=Math.ceil(i.period-now%i.period);
-    const el=document.createElement('div');el.className='glass code';el.tabIndex=0;el.dataset.id=i.id;el.style.animation=draw.first?'':'none';
-    el.innerHTML=`<small></small><div class="ring" style="--p:${left/i.period*100}%;--c:${left<6?'#ff8fa3':'#9fd8ff'}"><span>${left}</span></div><div class="num">${code.slice(0,code.length/2)} ${code.slice(code.length/2)}</div><button class="del">Delete</button>`;
-    el.querySelector('small').textContent=[i.issuer,i.label].filter(Boolean).join(' / ');
-    el.onclick=()=>navigator.clipboard.writeText(code).then(()=>say('Code copied'));
-    el.querySelector('.del').onclick=async e=>{e.stopPropagation();const b=e.target;
-      if(b.textContent==='Delete'){b.textContent='Confirm delete';draw.pause=Date.now()+4000;return}
-      draw.pause=0;
-      if(cloud){const {error}=await sb.from('vault').delete().eq('id',i.id);if(error)return say(error.message)}
-      else store.set('nox-rows-'+user.id,(await rows()).filter(x=>x.id!==i.id));
-      load()};
-    return el}));
-  if(!key)return;
-  if(cards.length)$('list').replaceChildren(...cards);
-  else $('list').innerHTML='<p class="glass panel">Koi code nahi mila. "Add code" dabakar pehla account jodein.</p>';
-  draw.first=false;
-}
-setInterval(()=>{if(key&&!(draw.pause>Date.now()))draw()},1000);
-addEventListener('focus',()=>load().catch(e=>say(e.message)));
+function mode(up){signup=up;$('title').textContent=up?'Create your account':'Sign in to NOX AUTH';$('go').textContent=up?'Create account':'Log in';$('swap').textContent=up?'Already have an account? Log in':'New here? Sign up';$('pass2').hidden=!up;$('pass2').required=up}
+function showAuth(){leave();$('app').hidden=true;$('auth').hidden=false;$('auth').reset();mode(false);$('back').hidden=!(get('nox-accounts')||[]).length}
+function leave(){document.querySelectorAll('dialog').forEach(d=>d.close());if(channel)sb.removeChannel(channel);channel=null;key=null;me=null;items=[];$('list').innerHTML=''}
+const client=email=>supabase.createClient(C.url,C.key,{auth:{storageKey:'nox-'+email}});
+async function start(email){leave();const saved=await idb('get',email);if(!saved)return showAuth();
+  sb=client(email);const {data:{session}}=await sb.auth.getSession();
+  if(!session&&navigator.onLine){showAuth();$('email').value=email;return say('Dobara login karein')}
+  me=email;key=saved.key;uid=saved.uid;put('nox-current',email);
+  $('auth').hidden=true;$('app').hidden=false;$('me').textContent=email[0].toUpperCase();
+  channel=sb.channel('v-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'vault'},load).subscribe();load()}
 
-function lock(){key=null;items=[];$('list').innerHTML='';$('vault').hidden=true;$('add').reset();$('add').hidden=true;$('login').hidden=false;$('pass').value=$('vpass').value='';if(channel){sb.removeChannel(channel);channel=null}}
-function accounts(){const a=store.get('nox-accounts')||[],s=$('accounts');s.hidden=!a.length;
-  s.replaceChildren(...['Switch account',...a].map(x=>new Option(x,x)));s.value=$('email').value&&a.includes($('email').value)?$('email').value:'Switch account'}
+$('auth').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),pw=$('pass').value;
+  if(signup&&pw!==$('pass2').value)return say('Dono password same nahi hain');
+  $('go').disabled=true;try{
+    const c=client(email),password=b64(await derive(pw,'nox-auth:'+email));
+    const {data,error}=await c.auth[signup?'signUp':'signInWithPassword']({email,password});
+    if(error)throw error;if(!data.session){mode(false);return say('Email confirm karke login karein')}
+    const k=await crypto.subtle.importKey('raw',await derive(pw,'nox-vault:'+email),'AES-GCM',false,['encrypt','decrypt']);
+    await idb('put',{key:k,uid:data.user.id},email);
+    put('nox-accounts',[...new Set([...(get('nox-accounts')||[]),email])]);await start(email);
+  }catch(x){say(x.message)}finally{$('go').disabled=false}};
+$('swap').onclick=()=>mode(!signup);
+$('back').onclick=()=>start(get('nox-current')||get('nox-accounts')[0]);
 
-async function enter(isNew){
-  const email=$('email').value.trim().toLowerCase(), pw=$('pass').value, vp=$('vpass').value;
-  if(!email||vp.length<8)return say('Email aur 8+ character vault password daalein');
-  try{
-    if(cloud){
-      sb=client(email);
-      let {data:{session}}=await sb.auth.getSession();
-      if(!session||isNew){
-        const {data,error}=await sb.auth[isNew?'signUp':'signInWithPassword']({email,password:pw});
-        if(error)throw error;
-        if(!data.session)return say('Email confirm karein, phir Unlock dabayein');
-        session=data.session;
-      }
-      user=session.user;
-    }else user={id:email};
-    key=await makeKey(vp,user.id);
-    draw.first=true;
-    try{await load()}catch{lock();return say('Vault password galat hai')}
-    store.set('nox-accounts',[...new Set([...(store.get('nox-accounts')||[]),email])]);accounts();
-    $('login').hidden=true;$('vault').hidden=false;$('pass').value=$('vpass').value='';
-    if(cloud)channel=sb.channel('vault').on('postgres_changes',{event:'*',schema:'public',table:'vault'},()=>load().catch(e=>say(e.message))).subscribe();
-  }catch(e){key=null;say(e.message)}
-}
-$('signin').onclick=()=>enter(false);
-$('signup').onclick=()=>enter(true);
-$('vpass').onkeydown=e=>{if(e.key==='Enter')enter(false)};
-$('lock').onclick=lock;
-$('add-acc').onclick=()=>{lock();$('email').value='';accounts()};
-$('accounts').onchange=e=>{const v=e.target.value;lock();$('email').value=v==='Switch account'?'':v;$('vpass').focus()};
-$('out').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(cloud){await sb.auth.signOut({scope:'local'});store.set('nox-rows-'+user.id,[])}
-  store.set('nox-accounts',(store.get('nox-accounts')||[]).filter(x=>x!==email));lock();$('email').value='';accounts()};
-$('search').oninput=draw;
-$('hide').checked=!!store.get('nox-hide');$('list').className=$('hide').checked?'blur':'';
-$('hide').onchange=e=>{store.set('nox-hide',e.target.checked);$('list').className=e.target.checked?'blur':''};
-$('fab').onclick=()=>{$('add').hidden=!$('add').hidden;if(!$('add').hidden)$('add').scrollIntoView()};
+async function save(i){if(busy)return;busy=true;try{
+  if(!i.name)throw Error('Account name daalein');await totp(i);
+  if(items.some(x=>x.secret===i.secret))throw Error('Ye account pehle se added hai');
+  const {el,...o}=i,{error}=await sb.from('vault').insert({data:await seal(o)});if(error)throw error;
+  $('scan').close();$('form').close();say('Account added');await load();return true}catch(x){say(x.message)}finally{busy=false}}
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null}
+function read(src,w,h){const k=Math.min(1,1000/Math.max(w,h)),c=read.c||=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data}
+async function found(text){try{return await save(parse(text))}catch(x){say(x.message)}}
+async function camLoop(s){if(stream!==s)return;const v=$('video');const t=v.videoWidth&&read(v,v.videoWidth,v.videoHeight);if(t)await found(t);setTimeout(()=>camLoop(s),t?3000:200)}
+$('add').onclick=async()=>{$('scan').showModal();try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  if(!$('scan').open){s.getTracks().forEach(t=>t.stop());return}stopCam();stream=s;$('video').srcObject=s;await $('video').play();camLoop(s)}catch{say('Camera nahi khula. Permission dein ya image chunein')}};
+$('scan').onclose=stopCam;
+$('qr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f),t=read(im,im.width,im.height);t?found(t):say('Image me QR nahi mila')}catch{say('Image read nahi hui')}};
+$('manual').onclick=()=>{$('scan').close();$('mform').reset();$('form').showModal()};
+$('mform').onsubmit=e=>{e.preventDefault();try{const link=$('uri').value.trim(),p=link?parse(link):{secret:$('secret').value.trim(),digits:6,period:30,algo:'SHA-1'};
+  save({...p,name:$('name').value.trim()||p.name,mail:$('mail').value.trim()||p.mail||''})}catch(x){say(x.message)}};
 
-function fromUri(s){try{const u=new URL(s);if(u.protocol!=='otpauth:'||!s.startsWith('otpauth://totp/'))throw 0;
-  const [a,...b]=decodeURIComponent(u.pathname.replace(/^\/+/,'')).split(':'),p=u.searchParams;
-  $('issuer').value=p.get('issuer')||(b.length?a:'');$('label').value=b.length?b.join(':'):a;$('secret').value=p.get('secret');
-  fromUri.extra={digits:+p.get('digits')||6,period:+p.get('period')||30,algo:(p.get('algorithm')||'SHA1').toUpperCase().replace('SHA','SHA-')};
-}catch{say('Ye TOTP QR/link nahi hai')}}
-$('uri').oninput=e=>e.target.value&&fromUri(e.target.value.trim());
-$('secret').oninput=()=>fromUri.extra=null;
-$('qr').onchange=async e=>{if(!e.target.files[0])return;try{const img=await createImageBitmap(e.target.files[0]),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=img.width*k;c.height=img.height*k;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
-  const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);r?fromUri(r.data):say('QR nahi mila, saaf photo try karein')}catch{say('Image read nahi hui')}};
-$('add').onsubmit=async e=>{e.preventDefault();try{
-  const i={issuer:$('issuer').value.trim(),label:$('label').value.trim(),secret:$('secret').value.trim(),digits:6,period:30,algo:'SHA-1',...fromUri.extra};
-  if(!i.issuer&&!i.label)throw Error('Service name daalein');
-  await totp(i);
-  const data=await seal(i);
-  if(cloud){const {error}=await sb.from('vault').insert({data});if(error)throw error}
-  else store.set('nox-rows-'+user.id,[...await rows(),{id:crypto.randomUUID(),data}]);
-  $('add').reset();$('add').hidden=true;fromUri.extra=null;say('Code saved');load();
-}catch(x){say(x.message)}};
+const copy=()=>navigator.clipboard.writeText($('bigcode').textContent.replace(' ','')).then(()=>say('Code copied'));
+$('copy').onclick=$('bigcode').onclick=copy;
+$('del').onclick=async()=>{if($('del').textContent==='Delete')return $('del').textContent='Tap again to delete';
+  const {error}=await sb.from('vault').delete().eq('id',open_.id);if(error)return say(error.message);$('pop').close();load()};
+$('me').onclick=()=>{$('users').replaceChildren(...(get('nox-accounts')||[]).map(a=>{const b=document.createElement('button');b.textContent=(a===me?'✓ ':'')+a;b.onclick=()=>start(a);return b}));$('menu').showModal()};
+$('other').onclick=showAuth;
+$('out').onclick=async()=>{const email=me,id=uid;await sb.auth.signOut({scope:'local'});await idb('delete',email);try{localStorage.removeItem('nox-rows-'+id)}catch{}
+  const rest=(get('nox-accounts')||[]).filter(a=>a!==email);put('nox-accounts',rest);rest.length?start(rest[0]):showAuth()};
+$('search').oninput=render;
+document.querySelectorAll('[data-close]').forEach(b=>{b.type='button';b.onclick=()=>b.closest('dialog').close()});
+$('pop').onclose=()=>open_=null;
+addEventListener('focus',()=>load());
 
-$('mode').textContent=cloud?'Apne account se unlock karein.':'Demo mode: codes sirf is device par rahenge. Sync ke liye config.js bharein.';
-accounts();
+const last=get('nox-current'), known=get('nox-accounts')||[];
+if(!C.url||!C.key||!window.supabase){showAuth();say('config.js ya internet check karein')}
+else known.length?start(known.includes(last)?last:known[0]):showAuth();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
