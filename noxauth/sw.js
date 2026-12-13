@@ -6,7 +6,7 @@ const FILES=['./','config.js','manifest.json','assets/logo.png',
 const HOSTS=[location.host,'cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(FILES.map(f=>c.add(f)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.delete('nox-v1').then(()=>self.clients.claim())));
-// Network pehle, internet band ho to cache. Supabase data yahan cache nahi hota.
+// Network first, cache when offline. Supabase data is not cached here.
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||!HOSTS.includes(u.host))return;
