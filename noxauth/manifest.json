@@ -1,2 +1,2 @@
 {"name":"NOX AUTH","short_name":"NOX AUTH","start_url":"./","scope":"./","display":"standalone","background_color":"#070d18","theme_color":"#070d18",
-"icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+"icons":[{"src":"assets/logo.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
