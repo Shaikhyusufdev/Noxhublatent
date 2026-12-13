@@ -1,2 +1,2 @@
 // Supabase > Project Settings > API se values yahan daalein
-window.NOX = { url: "", key: "" }; // key = anon / publishable key (service_role KABHI nahi)
+window.NOX = { url: "https://wblvsdyacswdllsqhogr.supabase.co", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndibHZzZHlhY3N3ZGxsc3Fob2dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDU2NDUsImV4cCI6MjExMjcyMTY0NX0.pVcz_LHgRr-fPxHAhlo6NwIlOEpyfBD3eiMAVFYoKEY" }; // key = anon / publishable key (service_role KABHI nahi)
