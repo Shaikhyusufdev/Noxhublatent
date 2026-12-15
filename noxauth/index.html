@@ -148,6 +148,20 @@ body.desk #me{display:flex;align-items:center;gap:10px;justify-content:flex-star
 .in{animation:rise .35s}@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
 .shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 #pat circle{transition:all .15s}#pat circle.on{r:15;filter:drop-shadow(0 0 8px var(--ac))}
+/* Infinity loader, pull to refresh, reset */
+html,body{overscroll-behavior-y:contain}
+#pav img,#me img,#lav img{width:100%;height:100%;object-fit:cover;display:block}
+.who small{display:block}
+#reset{max-width:400px;margin:8vh auto 0;padding:32px 24px;text-align:center}#reset input[type=checkbox]{width:22px;height:22px;flex:none}
+#busy{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#0000002e;overflow:hidden}
+#busy:popover-open{display:grid;place-items:center}
+.pill{padding:18px 28px 14px;border-radius:26px;display:grid;place-items:center;gap:4px}
+.inf{width:110px;height:55px;overflow:visible}
+.inf .trk{fill:none;stroke:var(--edge);stroke-width:5}
+.inf .run{fill:none;stroke:url(#infg);stroke-width:5;stroke-linecap:round;stroke-dasharray:26 74;animation:inf 1.4s linear infinite;filter:drop-shadow(0 0 5px var(--ac))}
+@keyframes inf{to{stroke-dashoffset:-100}}
+#ptr{position:fixed;top:0;left:50%;margin-left:-45px;z-index:7;pointer-events:none;opacity:0;padding:6px 14px 2px;border-radius:0 0 20px 20px}
+#ptr .inf{width:62px;height:31px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 </head>
@@ -162,7 +176,20 @@ body.desk #me{display:flex;align-items:center;gap:10px;justify-content:flex-star
   <input id="pass2" type="password" placeholder="Confirm password" autocomplete="new-password" hidden>
   <button id="go" class="main">Log in</button>
   <button type="button" id="swap" class="link">New here? Sign up</button>
+  <button type="button" id="forgot" class="link">Forgot password?</button>
   <button type="button" id="back" class="link" hidden>Back to my account</button>
+</form>
+<form id="reset" class="glass stack" hidden>
+  <h2>Reset password</h2><p id="rtext">Enter your email and we will send you a 6-digit code.</p>
+  <input id="remail" type="email" placeholder="Email" autocomplete="username" required>
+  <div id="rstep2" class="stack" hidden>
+    <input id="rcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from your email">
+    <input id="rpass" type="password" placeholder="New password" autocomplete="new-password">
+    <input id="rpass2" type="password" placeholder="Confirm new password" autocomplete="new-password">
+    <label class="row2" style="gap:12px;font-size:15px;text-align:left"><input id="rok" type="checkbox"> I understand that my saved codes will be erased. I can restore them from a backup file.</label>
+  </div>
+  <button id="rgo" class="main">Send code</button>
+  <button type="button" id="rback" class="link">Back to log in</button>
 </form>
 <section id="app" hidden>
   <aside class="side">
@@ -236,6 +263,8 @@ body.desk #me{display:flex;align-items:center;gap:10px;justify-content:flex-star
   <h2>You are offline</h2><p id="offtext"></p>
   <button class="main" data-close>OK</button>
 </div></dialog>
+<div id="busy" popover="manual" role="status" aria-label="Loading"><div class="glass pill"><svg class="inf " viewBox="0 0 100 50" aria-hidden="true"><defs><linearGradient id="infg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" stop-color="#c77dff"/></linearGradient></defs><path class="trk" d="M24 25C24 12 44 12 50 25S76 38 76 25 56 12 50 25 24 38 24 25z"/><path class="run" pathLength="100" d="M24 25C24 12 44 12 50 25S76 38 76 25 56 12 50 25 24 38 24 25z"/></svg></div></div>
+<div id="ptr" class="glass"><svg class="inf" viewBox="0 0 100 50"><path class="trk" d="M24 25C24 12 44 12 50 25S76 38 76 25 56 12 50 25 24 38 24 25z"/></svg></div>
 <div id="toast" popover="manual" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -288,30 +317,30 @@ async function tick(){const now=Date.now()/1000;for(const i of items){if(!i.el)c
   if(open_===i){$('bigcode').textContent=code;$('pbar').style.width=left/i.period*100+'%';$('psec').textContent=Math.ceil(left)+' seconds left'}}}
 setInterval(tick,500);
 
-function mode(up){signup=up;$('title').textContent=up?'Create your account':'Sign in to AUTH NOX';$('go').textContent=up?'Create account':'Log in';$('swap').textContent=up?'Already have an account? Log in':'New here? Sign up';$('pass2').hidden=!up;$('pass2').required=up}
-function showAuth(){leave();$('app').hidden=true;$('auth').hidden=false;$('auth').reset();mode(false);$('back').hidden=!(get('nox-accounts')||[]).length}
+function mode(up){signup=up;$('forgot').hidden=up;$('title').textContent=up?'Create your account':'Sign in to AUTH NOX';$('go').textContent=up?'Create account':'Log in';$('swap').textContent=up?'Already have an account? Log in':'New here? Sign up';$('pass2').hidden=!up;$('pass2').required=up}
+function showAuth(){leave();$('reset').hidden=true;$('app').hidden=true;$('auth').hidden=false;$('auth').reset();mode(false);$('back').hidden=!(get('nox-accounts')||[]).length}
 function leave(){document.querySelectorAll('dialog').forEach(d=>d.close());if(channel)sb.removeChannel(channel);channel=null;key=null;me=null;items=[];$('list').innerHTML=''}
 const client=email=>supabase.createClient(C.url,C.key,{auth:{storageKey:'nox-'+email}});
 async function start(email){leave();const saved=await idb('get',email);if(!saved)return showAuth();
   sb=client(email);
   me=email;key=saved.key;uid=saved.uid;put('nox-current',email);
-  $('auth').hidden=true;$('app').hidden=false;$('me').querySelector('.ini').textContent=email[0].toUpperCase();$('me').querySelector('.full').textContent=email;paint();
-  channel=sb.channel('v-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'vault'},load).subscribe();load();
+  $('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('me').querySelector('.ini').textContent=email[0].toUpperCase();$('me').querySelector('.full').textContent=email;paint();
+  channel=sb.channel('v-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'vault'},load).subscribe();get('nox-rows-'+uid)?load():withBusy(load);
   if(navigator.onLine)sb.auth.getSession().then(({data,error})=>{if(me!==email)return;
     if(!data.session&&!error){showAuth();$('email').value=email;return say('Please log in again')}
     const m=data.session?.user?.user_metadata||{};
-    if(m.nox_name||m.nox_av!=null){put('nox-p-'+email,{name:m.nox_name,av:m.nox_av});paint()}else saveProfile(myProfile())})}
+    if(m.nox_name||m.nox_av!=null){put('nox-p-'+email,{...(get('nox-p-'+email)||{}),name:m.nox_name,av:m.nox_av});paint()}else saveProfile(myProfile())})}
 
 $('auth').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),pw=$('pass').value;
   if(signup&&pw!==$('pass2').value)return say('Passwords do not match');
-  $('go').disabled=true;try{
+  $('go').disabled=true;spin(true);try{
     const c=client(email),password=b64(await derive(pw,'nox-auth:'+email));
     const {data,error}=await c.auth[signup?'signUp':'signInWithPassword']({email,password});
     if(error)throw error;if(!data.session){mode(false);return say('Confirm your email, then log in')}
     const k=await crypto.subtle.importKey('raw',await derive(pw,'nox-vault:'+email),'AES-GCM',false,['encrypt','decrypt']);
     await idb('put',{key:k,uid:data.user.id},email);
     put('nox-accounts',[...new Set([...(get('nox-accounts')||[]),email])]);await start(email);
-  }catch(x){say(x.message)}finally{$('go').disabled=false}};
+  }catch(x){say(x.message)}finally{spin(false);$('go').disabled=false}};
 $('swap').onclick=()=>mode(!signup);
 $('back').onclick=()=>start(get('nox-current')||get('nox-accounts')[0]);
 
@@ -370,7 +399,7 @@ function ask(type,title,msg='',boot=false){return new Promise(done=>{
   const box=$('lbody');box.replaceChildren();keyHandler=null;
   const finish=v=>{pending=null;keyHandler=null;done(v)};pending=finish;lockSeq++;
   box.classList.remove('in','shake');void box.offsetWidth;box.classList.add('in');if(/^(Wrong|Too many)/.test(msg)){box.classList.add('shake');navigator.vibrate?.(60)}
-  $('ltitle').textContent=title;{const g=$('lgreet');g.hidden=!boot;if(boot){const e=get('nox-current'),p=(e&&get('nox-p-'+e))||{};$('lav').innerHTML=avSVG(p.av??0);$('lname').textContent=p.name||'NOX USER'}}$('lmsg').textContent=msg;$('lcancel').hidden=boot;$('lforgot').hidden=!boot;
+  $('ltitle').textContent=title;{const g=$('lgreet');g.hidden=!boot;if(boot){const e=get('nox-current'),p=(e&&get('nox-p-'+e))||{};$('lav').innerHTML=avatarHTML(p);$('lname').textContent=p.name||'NOX USER'}}$('lmsg').textContent=msg;$('lcancel').hidden=boot;$('lforgot').hidden=!boot;
   $('lcancel').onclick=()=>finish(null);
   const el=(tag,props)=>box.appendChild(Object.assign(document.createElement(tag),props));
   if(type==='choose'){for(const [v,t] of [['pin','4-digit PIN'],['pattern','Pattern'],['password','Password']])el('button',{textContent:t,onclick:()=>finish(v)})}
@@ -435,7 +464,7 @@ setTimeout(splashDone,2300);$('splash').onclick=splashDone;
 // Profile, preferences and encrypted backup
 function profile(){if(!me)return;const t=get('nox-synced');paint();$('pwho').textContent=me;
   $('pinfo').textContent=items.length+' saved codes · '+(!navigator.onLine?'Offline':t?'Synced '+new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not synced yet')}
-$('sync').onclick=async()=>{if(!navigator.onLine)return say('You are offline');await load();profile()};
+$('sync').onclick=async()=>{if(!navigator.onLine)return say('You are offline');await withBusy(load);profile()};
 $('delay').value=get('nox-delay')??30;$('delay').onchange=e=>put('nox-delay',+e.target.value);
 $('lockNow').onclick=()=>lockData()?lockApp():say('Turn on App lock first');
 $('hideOn').checked=!!get('nox-hide');document.body.classList.toggle('hide',$('hideOn').checked);
@@ -462,21 +491,56 @@ $('import').onchange=async e=>{const file=e.target.files[0];e.target.value='';if
     await load();profile();say(rows.length+' codes imported')}catch(x){say('Import failed: '+x.message)}};
 
 // Profile: name and picture (10 built-in avatars)
-const AVC=[['#ff7a59','#ff3d81'],['#ffb347','#ff6a3d'],['#f9d423','#ff8c42'],['#43e97b','#10a37f'],['#38d9d9','#2e7dff'],['#4facfe','#6a5cff'],['#a18cd1','#fa6fbd'],['#f857a6','#ff5858'],['#5ee7df','#b490ca'],['#868f96','#3a4150']];
-const AVS=['<circle cx="32" cy="32" r="13"/>','<path d="M32 17 48 45H16z"/>','<path d="M32 15 49 32 32 49 15 32z"/>','<rect x="19" y="19" width="26" height="26" rx="7"/>','<circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="6"/>','<rect x="18" y="20" width="9" height="26" rx="4"/><rect x="37" y="14" width="9" height="32" rx="4"/>','<path d="m32 14 5.6 11.8 12.9 1.6-9.5 8.9 2.5 12.8L32 42.6 20.5 49.1l2.5-12.8-9.5-8.9 12.9-1.6z"/>','<path d="M32 15 47 24v16L32 49 17 40V24z"/>','<path d="M38 16a17 17 0 1 0 0 32 14 14 0 0 1 0-32z"/>','<path d="M27 16h10v11h11v10H37v11H27V37H16V27h11z"/>'];
-const avSVG=i=>{i=((i%10)+10)%10;return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+AVC[i][0]+'"/><stop offset="1" stop-color="'+AVC[i][1]+'"/></linearGradient></defs><rect width="64" height="64" fill="url(#ag'+i+')"/><g fill="#fff" fill-opacity=".92">'+AVS[i]+'</g></svg>'};
+const AVC=[['#ff7a59','#ff3d81'],['#ffb347','#ff6a3d'],['#a18cd1','#6a5cff'],['#43e97b','#10a37f'],['#4facfe','#6a5cff'],['#5ee7df','#2e7dff'],['#f9d423','#ff8c42'],['#868f96','#3a4150'],['#f857a6','#ff5858'],['#38d9d9','#2e7dff']];
+const AVS=["<circle cx='32' cy='37' r='19' fill='#1b1f2b'/><rect x='14' y='31' width='36' height='12' rx='6' fill='#f7d4b0'/><circle cx='25' cy='37' r='2.6' fill='#1b1f2b'/><circle cx='39' cy='37' r='2.6' fill='#1b1f2b'/><rect x='12' y='22' width='40' height='7' rx='3.5' fill='#e5383b'/><rect x='23' y='21' width='18' height='9' rx='2.5' fill='#d5dbe8'/><path d='M50 24l8 4-7 3z' fill='#e5383b'/>", "<path d='M11 10l15 13-13 10zM53 10 38 23l13 10z' fill='#ff8a3d'/><path d='M14 14l8 8-6 4zM50 14l-8 8 6 4z' fill='#2b2b2b' opacity='.75'/><path d='M11 32Q32 20 53 32 52 52 32 57 12 52 11 32z' fill='#ff8a3d'/><path d='M19 45Q32 35 45 45 39 56 32 56 25 56 19 45z' fill='#fff'/><circle cx='32' cy='46' r='2.8' fill='#2b2b2b'/><path d='M19 37q4-4 8 0M37 37q4-4 8 0' stroke='#2b2b2b' stroke-width='2.6' fill='none' stroke-linecap='round'/>", "<path d='M14 34 12 12l13 11 7-14 7 14 13-11-2 22-9-8H23z' fill='#eef2ff'/><circle cx='32' cy='40' r='15' fill='#f7d4b0'/><path d='M14 34 12 12l13 11 7-14 7 14 13-11-2 22-9-6H23z' fill='#eef2ff'/><rect x='16' y='34' width='32' height='9' rx='4.5' fill='#161a26'/><path d='M27 50q5 3.5 10 0' stroke='#b4573f' stroke-width='2.2' fill='none' stroke-linecap='round'/>", "<path d='M32 22V11' stroke='#fff' stroke-width='3' stroke-linecap='round'/><circle cx='32' cy='9' r='4' fill='#ffe066'/><ellipse cx='32' cy='40' rx='21' ry='18' fill='#7ae0ff'/><ellipse cx='32' cy='46' rx='15' ry='9' fill='#b9f1ff'/><circle cx='24' cy='36' r='5.5' fill='#fff'/><circle cx='40' cy='36' r='5.5' fill='#fff'/><circle cx='25' cy='37' r='2.6' fill='#14222e'/><circle cx='41' cy='37' r='2.6' fill='#14222e'/><path d='M26 46q6 5 12 0' stroke='#14222e' stroke-width='2.4' fill='none' stroke-linecap='round'/>", "<path d='M32 20V11' stroke='#e6edf7' stroke-width='3' stroke-linecap='round'/><circle cx='32' cy='9' r='3.6' fill='#ff5d5d'/><rect x='9' y='31' width='6' height='12' rx='3' fill='#aab6c8'/><rect x='49' y='31' width='6' height='12' rx='3' fill='#aab6c8'/><rect x='14' y='20' width='36' height='32' rx='9' fill='#dfe7f2'/><rect x='19' y='28' width='26' height='13' rx='6.5' fill='#18222f'/><circle cx='26' cy='34.5' r='3.2' fill='#5fe3b0'/><circle cx='38' cy='34.5' r='3.2' fill='#5fe3b0'/><path d='M24 47h16' stroke='#8794a8' stroke-width='3' stroke-linecap='round'/>", "<circle cx='32' cy='34' r='22' fill='#f2f5fa'/><ellipse cx='32' cy='34' rx='16' ry='13' fill='#1b2a49'/><ellipse cx='26' cy='30' rx='5' ry='3' fill='#fff' opacity='.55' transform='rotate(-25 26 30)'/><rect x='20' y='53' width='24' height='7' rx='3.5' fill='#c9d3e2'/><circle cx='51' cy='28' r='3' fill='#ff7a59'/>", "<path d='M12 30 15 9l15 10zM52 30 49 9 34 19z' fill='#f4b860'/><path d='M16 14l8 5-7 3zM48 14l-8 5 7 3z' fill='#f59fb0'/><circle cx='32' cy='36' r='20' fill='#f4b860'/><ellipse cx='25' cy='34' rx='3' ry='4' fill='#23201c'/><ellipse cx='39' cy='34' rx='3' ry='4' fill='#23201c'/><path d='M30 41h4l-2 3z' fill='#e46d82'/><path d='M32 44q-4 4-8 2M32 44q4 4 8 2' stroke='#23201c' stroke-width='1.8' fill='none' stroke-linecap='round'/><path d='M8 38l12 2M8 45l12-2M56 38 44 40M56 45l-12-2' stroke='#fff' stroke-width='1.6' stroke-linecap='round'/>", "<path d='M12 33 13 8l14 13zM52 33 51 8 37 21z' fill='#8a94a6'/><path d='M12 33Q32 18 52 33 50 52 32 57 14 52 12 33z' fill='#a9b3c4'/><path d='M20 44Q32 36 44 44 40 56 32 56 24 56 20 44z' fill='#e4e9f1'/><path d='M28 44h8l-4 5z' fill='#1f2430'/><path d='M19 35l8 3M45 35l-8 3' stroke='#1f2430' stroke-width='3' stroke-linecap='round'/><circle cx='25' cy='38' r='1.8' fill='#ffd34d'/><circle cx='39' cy='38' r='1.8' fill='#ffd34d'/>", "<path d='M14 54V30a18 18 0 0 1 36 0v24l-6-5-6 5-6-5-6 5-6-5z' fill='#f6f8ff'/><circle cx='26' cy='32' r='3.6' fill='#252a3c'/><circle cx='38' cy='32' r='3.6' fill='#252a3c'/><ellipse cx='32' cy='42' rx='3.6' ry='4.6' fill='#252a3c'/><circle cx='20' cy='39' r='3' fill='#ffb3c7' opacity='.7'/><circle cx='44' cy='39' r='3' fill='#ffb3c7' opacity='.7'/>", "<circle cx='16' cy='18' r='8' fill='#1c1f26'/><circle cx='48' cy='18' r='8' fill='#1c1f26'/><circle cx='32' cy='36' r='21' fill='#fff'/><ellipse cx='24' cy='34' rx='5.5' ry='7' fill='#1c1f26' transform='rotate(18 24 34)'/><ellipse cx='40' cy='34' rx='5.5' ry='7' fill='#1c1f26' transform='rotate(-18 40 34)'/><circle cx='24' cy='33' r='1.8' fill='#fff'/><circle cx='40' cy='33' r='1.8' fill='#fff'/><ellipse cx='32' cy='43' rx='4' ry='3' fill='#1c1f26'/><path d='M27 48q5 3 10 0' stroke='#1c1f26' stroke-width='2' fill='none' stroke-linecap='round'/>"];
+const avSVG=i=>{i=((i%10)+10)%10;return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+AVC[i][0]+'"/><stop offset="1" stop-color="'+AVC[i][1]+'"/></linearGradient></defs><rect width="64" height="64" fill="url(#ag'+i+')"/>'+AVS[i]+'</svg>'};
+const avatarHTML=p=>(p&&typeof p.photo==='string'&&p.photo.startsWith('data:image/jpeg;base64,'))?'<img alt="" src="'+p.photo+'">':avSVG((p&&p.av)??0);
 function myProfile(){const p=get('nox-p-'+me)||{};let ch=false;
   if(!(p.av>=0&&p.av<10)){p.av=crypto.getRandomValues(new Uint8Array(1))[0]%10;ch=true}
   if(!p.name){p.name='NOX USER';ch=true}if(ch)put('nox-p-'+me,p);return p}
-function paint(){if(!me)return;const p=myProfile();$('pav').innerHTML=avSVG(p.av);$('prName').textContent=p.name;
-  $('me').querySelector('.ini').innerHTML=avSVG(p.av);$('me').querySelector('.full').textContent=p.name}
+function paint(){if(!me)return;const p=myProfile();$('pav').innerHTML=avatarHTML(p);$('prName').textContent=p.name;
+  $('me').querySelector('.ini').innerHTML=avatarHTML(p);$('me').querySelector('.full').textContent=p.name}
 function saveProfile(p){put('nox-p-'+me,p);paint();if(navigator.onLine)sb.auth.updateUser({data:{nox_name:p.name,nox_av:p.av}}).catch(()=>{})}
 $('penAv').onclick=()=>{const g=$('avGrid');$('nameEdit').hidden=true;if(!g.hidden)return g.hidden=true;
   g.replaceChildren(...Array.from({length:10},(_,i)=>{const b=document.createElement('button');b.innerHTML=avSVG(i);b.setAttribute('aria-label','Avatar '+(i+1));
-    b.classList.toggle('sel',i===myProfile().av);b.onclick=()=>{saveProfile({...myProfile(),av:i});g.hidden=true};return b}));g.hidden=false};
+    b.classList.toggle('sel',i===myProfile().av);b.onclick=()=>{saveProfile({...myProfile(),av:i,photo:null});g.hidden=true};return b}));
+  const up=document.createElement('label');up.className='file';up.style.gridColumn='1/-1';up.innerHTML='Upload your photo<input type="file" accept="image/*" hidden>';
+  up.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await createImageBitmap(f),c=document.createElement('canvas'),k=Math.min(im.width,im.height);
+    c.width=c.height=128;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,128,128);
+    saveProfile({...myProfile(),photo:c.toDataURL('image/jpeg',.82)});g.hidden=true;say('Photo updated (saved on this device)')}catch{say('Could not read this image')}};
+  g.append(up);g.hidden=false};
 $('penName').onclick=()=>{$('avGrid').hidden=true;$('nameEdit').hidden=!$('nameEdit').hidden;$('nameIn').value=myProfile().name;$('nameIn').focus()};
 const saveName=()=>{const n=$('nameIn').value.trim().replace(/\s+/g,' ');if(!n)return say('Enter a name');saveProfile({...myProfile(),name:n});$('nameEdit').hidden=true;say('Name updated')};
 $('nameSave').onclick=saveName;$('nameIn').onkeydown=e=>{if(e.key==='Enter')saveName()};
+
+// Infinity loader and pull to refresh
+let busyN=0;const spin=on=>{busyN=Math.max(0,busyN+(on?1:-1));try{busyN?$('busy').showPopover():$('busy').hidePopover()}catch{}};
+const withBusy=async f=>{spin(true);try{return await f()}finally{spin(false)}};
+{let y0=null,dy=0;const ok=()=>!$('app').hidden&&!document.querySelector('dialog[open]')&&scrollY<=0&&!document.body.classList.contains('locked');
+  addEventListener('touchstart',e=>{y0=ok()?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);const p=Math.min(dy/2,70);
+    $('ptr').style.transform='translateY('+(p-70)+'px)';$('ptr').style.opacity=Math.min(1,dy/120)},{passive:true});
+  addEventListener('touchend',()=>{if(y0===null)return;$('ptr').style.transform='';$('ptr').style.opacity=0;
+    if(dy>120&&navigator.onLine)withBusy(load);else if(dy>120)say('You are offline');y0=null},{passive:true})}
+
+// Forgot password: emailed code, then a new password. Saved codes cannot be recovered.
+let rstep=1;
+$('forgot').onclick=()=>{$('auth').hidden=true;$('reset').hidden=false;$('reset').reset();rstep=1;$('rstep2').hidden=true;$('remail').readOnly=false;$('remail').value=$('email').value;$('rgo').textContent='Send code';$('rtext').textContent='Enter your email and we will send you a 6-digit code.'};
+$('rback').onclick=()=>{$('reset').hidden=true;$('auth').hidden=false};
+$('reset').onsubmit=async e=>{e.preventDefault();const email=$('remail').value.trim().toLowerCase();$('rgo').disabled=true;spin(true);
+  try{const c=client(email);
+    if(rstep===1){const {error}=await c.auth.resetPasswordForEmail(email);if(error)throw error;
+      rstep=2;$('rstep2').hidden=false;$('remail').readOnly=true;$('rgo').textContent='Reset password';$('rtext').textContent='Enter the code we emailed you and choose a new password.';return say('Code sent. Check your inbox and spam folder')}
+    const code=$('rcode').value.trim(),pw=$('rpass').value;
+    if(!code)throw Error('Enter the code from your email');if(pw.length<8)throw Error('Use at least 8 characters');
+    if(pw!==$('rpass2').value)throw Error('Passwords do not match');if(!$('rok').checked)throw Error('Please confirm that your saved codes will be erased');
+    const {data,error}=await c.auth.verifyOtp({email,token:code,type:'recovery'});if(error)throw error;
+    const del=await c.from('vault').delete().eq('user_id',data.user.id);if(del.error)throw del.error;
+    const up=await c.auth.updateUser({password:b64(await derive(pw,'nox-auth:'+email))});if(up.error)throw up.error;
+    const k=await crypto.subtle.importKey('raw',await derive(pw,'nox-vault:'+email),'AES-GCM',false,['encrypt','decrypt']);
+    await idb('put',{key:k,uid:data.user.id},email);try{localStorage.removeItem('nox-rows-'+data.user.id)}catch{}
+    put('nox-accounts',[...new Set([...(get('nox-accounts')||[]),email])]);$('reset').hidden=true;await start(email);say('Password updated')
+  }catch(x){say(x.message)}finally{spin(false);$('rgo').disabled=false}};
 
 const last=get('nox-current'), known=get('nox-accounts')||[];
 if(!C.url||!C.key||!window.supabase){showAuth();say('Check config.js and your internet connection')}
