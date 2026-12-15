@@ -110,6 +110,18 @@ body.locked main{visibility:hidden}
 .keys{display:grid;grid-template-columns:repeat(3,68px);justify-content:center;gap:12px}.keys button{height:68px;border-radius:50%;font-size:24px;padding:6px 0 0}
 #pat{width:260px;height:260px;margin:auto;touch-action:none;cursor:pointer}
 #pat circle{fill:var(--m)}#pat circle.on{fill:var(--ac)}#pat polyline{fill:none;stroke:var(--ac);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+/* Full pages */
+dialog.page{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(45% 45% at 20% 10%,var(--w1),transparent 70%),radial-gradient(50% 50% at 90% 40%,var(--w3),transparent 70%),radial-gradient(60% 50% at 40% 100%,var(--w2),transparent 70%),var(--bg);animation:slide .25s}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.page>.stack{max-width:560px;margin:auto;gap:14px}
+.phead{display:flex;align-items:center;gap:12px}.phead h2{flex:1;font-size:26px}
+.back{width:44px;height:44px;padding:4px 0 0;font-size:24px;border-radius:50%}
+.card{display:grid;gap:12px;padding:18px;border-radius:20px}.card h3{font-size:17px;color:var(--m)}
+.who{display:flex;align-items:center;gap:14px}.who>div{min-width:0}.who strong{display:block;overflow:hidden;text-overflow:ellipsis}
+select{font:600 16px "Josefin Sans",sans-serif;color:var(--t);background:var(--sheet);border:1px solid var(--edge);border-radius:10px;padding:8px 10px}
+#lock.page>.stack{max-width:360px;min-height:100%;align-content:center}
+body.hide .code b{filter:blur(9px)}body.hide .code:hover b{filter:none}
+body.desk #me{margin-top:auto}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 </head>
@@ -131,8 +143,8 @@ body.locked main{visibility:hidden}
     <div class="brand"><img src="assets/logo.png" width="36" height="36" alt="">AUTH NOX</div>
     <button id="add" class="main">+ Add account</button>
     <input id="search" placeholder="Search">
-    <button id="theme" class="tool"></button>
-    <button id="layout" class="tool"></button>
+    
+    
     <button id="me" aria-label="Accounts"><span class="ini"></span><span class="full"></span></button>
   </aside>
   <div class="content"><h2 class="head">Codes</h2><div id="list"></div></div>
@@ -163,20 +175,28 @@ body.locked main{visibility:hidden}
   <button id="del" class="link">Delete</button>
   <button class="link" data-close>Close</button>
 </div></dialog>
-<dialog id="menu"><div class="stack">
-  <div class="tabs"><button id="tabA" class="on">Accounts</button><button id="tabS">Settings</button></div>
-  <div id="paneA" class="stack"><div id="users" class="stack"></div>
-    <button id="other">Add another account</button><button id="out">Log out</button></div>
+<dialog id="menu" class="page"><div class="stack">
+  <div class="phead"><button class="back" data-close aria-label="Back">‹</button><h2>Account &amp; settings</h2></div>
+  <div class="tabs"><button id="tabA" class="on">Account</button><button id="tabS">Settings</button></div>
+  <div id="paneA" class="stack">
+    <div class="glass card"><div class="who"><span class="av" id="pav"></span><div><strong id="pwho"></strong><small id="pinfo"></small></div></div><button id="sync">Sync now</button></div>
+    <div class="glass card"><h3>Accounts on this device</h3><div id="users" class="stack"></div><button id="other">Add another account</button><button id="out">Log out</button></div>
+  </div>
   <div id="paneS" class="stack" hidden>
-    <label class="row2">App lock <input id="lockOn" type="checkbox" class="sw"></label>
-    <small id="lockInfo"></small>
-    <button id="newLock">Create new lock</button><button id="delLock">Delete old lock</button>
+    <div class="glass card"><h3>Security</h3>
+      <label class="row2">App lock <input id="lockOn" type="checkbox" class="sw"></label><small id="lockInfo"></small>
+      <button id="newLock">Create new lock</button><button id="delLock">Delete old lock</button>
+      <label class="row2">Auto-lock after <select id="delay"><option value="0">Immediately</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></label>
+      <button id="lockNow">Lock now</button>
+      <label class="row2">Hide codes <input id="hideOn" type="checkbox" class="sw"></label></div>
+    <div class="glass card"><h3>Appearance</h3><button id="theme" class="tool"></button><button id="layout" class="tool"></button></div>
+    <div class="glass card"><h3>Backup</h3><small>An encrypted file with all your codes, protected by its own password.</small>
+      <button id="export">Export backup</button><label class="file">Import backup<input id="import" type="file" accept=".noxbak,application/json" hidden></label></div>
   </div>
   <div class="nox"><i style="color:#ff4d6d">B</i><i style="color:#ff9f1c">Y</i> <i style="color:#ffd60a">-</i> <i style="color:#38d66b">N</i><i style="color:#22c1f1">O</i><i style="color:#8b7bff">X</i> <i style="color:#ff6ad5">H</i><i style="color:#ff4d6d">U</i><i style="color:#ff9f1c">B</i></div>
-    <a class="file" href="https://t.me/+JjP7cTIcq1ZmMDA1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:var(--ac)">Support</a>
-  <button class="link" data-close>Close</button>
+  <a class="file" href="https://t.me/+JjP7cTIcq1ZmMDA1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:var(--ac)">Support</a>
 </div></dialog>
-<dialog id="lock"><div class="stack">
+<dialog id="lock" class="page"><div class="stack">
   <h3 id="ltitle"></h3><small id="lmsg"></small><div id="lbody" class="stack"></div>
   <button id="lcancel" class="link">Cancel</button><button id="lforgot" class="link">Forgot lock? Log out</button>
 </div></dialog>
@@ -222,7 +242,7 @@ async function load(){const u=me,k=key;if(!k)return;const cache='nox-rows-'+uid;
     if(u!==me||k!==key)return;items=res.filter(r=>r.status==='fulfilled').map(r=>r.value);render()};
   await show(get(cache)||[]);if(!navigator.onLine||u!==me)return;
   const {data,error}=await sb.from('vault').select('id,data').order('created_at');
-  if(u!==me)return;if(error)return say('Sync failed. Showing saved codes');put(cache,data);await show(data)}
+  if(u!==me)return;if(error)return say('Sync failed. Showing saved codes');put(cache,data);put('nox-synced',Date.now());await show(data);profile()}
 function render(){const q=$('search').value.toLowerCase();
   $('list').replaceChildren(...items.filter(i=>(i.name+i.mail).toLowerCase().includes(q)).map(i=>{const el=document.createElement('div');el.className='code';el.tabIndex=0;el.setAttribute('role','button');
     el.innerHTML='<span class="av"></span><div class="top"><strong></strong><small></small></div><b></b><span class="sec"></span><button class="cp" aria-label="Copy code"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>';
@@ -284,7 +304,7 @@ $('copy').onclick=$('bigcode').onclick=()=>copy($('bigcode').textContent);
 $('del').onclick=async()=>{if($('del').textContent==='Delete')return $('del').textContent='Tap again to delete';
   if(!navigator.onLine)return say('Connect to the internet to delete an account');
   const {error}=await sb.from('vault').delete().eq('id',open_.id);if(error)return say(error.message);$('pop').close();load()};
-$('me').onclick=()=>{$('users').replaceChildren(...(get('nox-accounts')||[]).map(a=>{const b=document.createElement('button');b.textContent=(a===me?'✓ ':'')+a;b.onclick=()=>start(a);return b}));$('menu').showModal()};
+$('me').onclick=()=>{$('users').replaceChildren(...(get('nox-accounts')||[]).map(a=>{const b=document.createElement('button');b.textContent=(a===me?'✓ ':'')+a;b.onclick=()=>start(a);return b}));$('menu').showModal();profile()};
 $('other').onclick=showAuth;
 $('out').onclick=async()=>{const email=me,id=uid;await sb.auth.signOut({scope:'local'});await idb('delete',email);try{localStorage.removeItem('nox-rows-'+id)}catch{}
   const rest=(get('nox-accounts')||[]).filter(a=>a!==email);put('nox-accounts',rest);rest.length?start(rest[0]):showAuth()};
@@ -328,7 +348,35 @@ function ask(type,title,msg='',boot=false){return new Promise(done=>{
     input.onkeydown=e=>{if(e.key==='Enter')ok()};el('button',{textContent:'Continue',className:'main',onclick:ok});setTimeout(()=>input.focus(),50)}
   else{box.innerHTML='<svg id="pat" viewBox="0 0 300 300"><polyline/>'+[0,1,2,3,4,5,6,7,8].map(n=>'<circle cx="'+(50+n%3*100)+'" cy="'+(50+(n/3|0)*100)+'" r="11"/>').join('')+'</svg>';
     const svg=$('pat'),dots=[...svg.querySelectorAll('circle')],line=svg.querySelector('polyline');let path=[],down=false;
-    const add=n=>{if(path.includes(n))return;const last=path.at(-1);
+    const add=n=>{if(path.includes(n))return;// Profile, preferences and encrypted backup
+function profile(){if(!me)return;const t=get('nox-synced');$('pav').textContent=me[0];$('pwho').textContent=me;
+  $('pinfo').textContent=items.length+' saved codes · '+(!navigator.onLine?'Offline':t?'Synced '+new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not synced yet')}
+$('sync').onclick=async()=>{if(!navigator.onLine)return say('You are offline');await load();profile()};
+$('delay').value=get('nox-delay')??30;$('delay').onchange=e=>put('nox-delay',+e.target.value);
+$('lockNow').onclick=()=>lockData()?lockApp():say('Turn on App lock first');
+$('hideOn').checked=!!get('nox-hide');document.body.classList.toggle('hide',$('hideOn').checked);
+$('hideOn').onchange=e=>{put('nox-hide',e.target.checked);document.body.classList.toggle('hide',e.target.checked)};
+const backupKey=async(pw,salt)=>crypto.subtle.importKey('raw',await derive(pw,'backup:'+salt),'AES-GCM',false,['encrypt','decrypt']);
+$('export').onclick=async()=>{if(!items.length)return say('There are no codes to export');
+  if(lockData()&&!await verify('Enter your lock to export'))return;
+  const pw=await ask('password','Set a backup password');if(!pw)return;
+  if(await ask('password','Confirm backup password')!==pw)return say('Passwords do not match');
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),iv=crypto.getRandomValues(new Uint8Array(12));
+  const list=items.map(({el,id,...i})=>i);
+  const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await backupKey(pw,salt),enc.encode(JSON.stringify(list))));
+  const link=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([JSON.stringify({app:'AUTH NOX',salt,iv:b64(iv),data:b64(data)})],{type:'application/json'})),download:'authnox-backup.noxbak'});
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);say('Backup saved')};
+$('import').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  if(!navigator.onLine)return say('Connect to the internet to import');
+  const pw=await ask('password','Enter the backup password');if(!pw)return;
+  let list;try{const f=JSON.parse(await file.text());
+    list=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(f.iv)},await backupKey(pw,f.salt),un(f.data))))}catch{return say('Wrong password or invalid file')}
+  try{const have=new Set(items.map(i=>i.secret)),rows=[];
+    for(const i of list)if(!have.has(i.secret)){await totp(i);have.add(i.secret);rows.push({data:await seal(i)})}
+    if(rows.length){const {error}=await sb.from('vault').insert(rows);if(error)throw error}
+    await load();profile();say(rows.length+' codes imported')}catch(x){say('Import failed: '+x.message)}};
+
+const last=path.at(-1);
       if(last!==undefined){const r=(last/3|0)+(n/3|0),c=last%3+n%3;if(r%2===0&&c%2===0){const mid=r/2*3+c/2;if(mid!==last&&mid!==n)add(mid)}}
       path.push(n);dots[n].classList.add('on')};
     const move=e=>{if(!down)return;const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*300,y=(e.clientY-b.top)/b.height*300;
@@ -365,7 +413,9 @@ $('lforgot').onclick=async()=>{if($('lforgot').textContent.startsWith('Forgot'))
   for(const a of get('nox-accounts')||[]){await client(a).auth.signOut({scope:'local'});await idb('delete',a)}
   Object.keys(localStorage).filter(k=>k.startsWith('nox-')&&k!=='nox-theme'&&k!=='nox-layout').forEach(k=>localStorage.removeItem(k));location.reload()};
 addEventListener('keydown',e=>keyHandler?.(e));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>30000&&$('splash').classList.contains('off'))lockApp()});
+// Do not lock when returning from the file or camera picker
+let picking=false;document.addEventListener('click',e=>{if(e.target.type==='file')picking=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(picking&&Date.now()-hiddenAt<60000)picking=false;else if(hiddenAt&&Date.now()-hiddenAt>(get('nox-delay')??30)*1000&&$('splash').classList.contains('off'))lockApp()});
 if(lockData())document.body.classList.add('locked');
 const splashDone=()=>{if($('splash').classList.contains('off'))return;$('splash').classList.add('off');lockData()?lockApp():!navigator.onLine&&net()};
 setTimeout(splashDone,2300);$('splash').onclick=splashDone;
